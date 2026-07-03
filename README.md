@@ -5,7 +5,7 @@
 ## Features
 
 - 沉浸式佛像背景与 Canvas 烟雾效果
-- 本地音频播放，不把 mp3 导入到 JavaScript bundle
+- R2 音频播放，不把 mp3 导入到 JavaScript bundle 或 Git 仓库
 - 音乐标签筛选、搜索、播放/暂停、中断、重播
 - 播放进度、音量、倍速和本次播放时长控制
 - 水合后再挂载 `<audio>`，避免浏览器扩展注入导致 hydration mismatch
@@ -28,9 +28,27 @@ bun run build
 
 ## Audio Library
 
-音频文件保存在 `public/static/audio/`。当前播放列表使用 18 首音乐，每个标签 3 首，并统一使用英文文件名，便于部署和 URL 编码。
+音频文件存储在 Cloudflare R2。当前播放列表使用 18 首音乐，每个标签 3 首，并统一使用英文文件名，便于部署和 URL 编码。
 
-`public/static/audio/*.mp3` 不提交到 Git。部署时需要把本机音频目录同步到服务器上的项目目录；代码只依赖这些固定文件名。
+默认音频地址：
+
+```txt
+https://zen-media.chenchangchao.com/audio
+```
+
+播放器会请求：
+
+```txt
+https://zen-media.chenchangchao.com/audio/<file>.mp3
+```
+
+如需切换 R2 自定义域名或路径，设置：
+
+```bash
+NEXT_PUBLIC_AUDIO_BASE_URL=https://zen-media.chenchangchao.com/audio
+```
+
+`public/static/audio/*.mp3` 和 `public/static/audio-compressed/*.mp3` 不提交到 Git。代码只依赖这些固定文件名。
 
 | Tag | Title | File |
 | --- | --- | --- |
@@ -53,53 +71,41 @@ bun run build
 | 沉思 | 内心深处平静咒语 | `inner-peace-mantras.mp3` |
 | 沉思 | 中国古典心灵音乐 | `chinese-classical-mindfulness.mp3` |
 
-## Upload Audio To Server
+## Upload Audio To R2
 
-服务器：
+R2 配置：
 
 ```txt
-ubuntu@144.24.19.62
-Ubuntu 24.04.4 LTS
+Bucket: zenmedia
+Prefix: audio
+Public URL: https://zen-media.chenchangchao.com/audio
 ```
 
-上传前先在服务器项目目录创建音频目录。下面示例假设项目部署在 `~/zen-practice`：
+上传压缩后的音频：
 
 ```bash
-ssh -i ~/.ssh/oracle_key ubuntu@144.24.19.62 "mkdir -p ~/zen-practice/public/static/audio"
-scp -i ~/.ssh/oracle_key public/static/audio/*.mp3 ubuntu@144.24.19.62:~/zen-practice/public/static/audio/
+bun scripts/upload-r2-audio.mjs \
+  --dir public/static/audio-compressed \
+  --bucket zenmedia \
+  --prefix audio
 ```
 
-如果只想上传当前播放列表用到的 18 首，可以用：
+可先 dry-run：
 
 ```bash
-scp -i ~/.ssh/oracle_key \
-  public/static/audio/morning-528hz-yoga.mp3 \
-  public/static/audio/morning-birdsong-renewal.mp3 \
-  public/static/audio/morning-positive-energy.mp3 \
-  public/static/audio/deep-sleep-30min-calm.mp3 \
-  public/static/audio/deep-sleep-soft-rain.mp3 \
-  public/static/audio/deep-sleep-rain-cabin.mp3 \
-  public/static/audio/singing-bowl-1h-healing.mp3 \
-  public/static/audio/tibetan-bowl-chakra-healing.mp3 \
-  public/static/audio/flute-and-singing-bowl-yoga.mp3 \
-  public/static/audio/shakuhachi-zen-flute.mp3 \
-  public/static/audio/himalayan-flute-stillness.mp3 \
-  public/static/audio/bamboo-flute-water-meditation.mp3 \
-  public/static/audio/guided-body-relaxation-golden-light.mp3 \
-  public/static/audio/stress-relief-meditation.mp3 \
-  public/static/audio/anxiety-fear-release.mp3 \
-  public/static/audio/ancient-persian-inner-peace.mp3 \
-  public/static/audio/inner-peace-mantras.mp3 \
-  public/static/audio/chinese-classical-mindfulness.mp3 \
-  ubuntu@144.24.19.62:~/zen-practice/public/static/audio/
+bun scripts/upload-r2-audio.mjs --dry-run
 ```
 
-如果服务器上的项目目录不同，把 `~/zen-practice` 替换成实际路径即可。
+验证单个对象：
+
+```bash
+curl -I https://zen-media.chenchangchao.com/audio/morning-528hz-yoga.mp3
+```
 
 ## Media Assets
 
 - Background images: `public/static/images/img1.png`, `public/static/images/img2.png`
-- Audio files: `public/static/audio/*.mp3`
+- Audio files: Cloudflare R2 `zenmedia/audio/*.mp3`
 
 ## Audio Generation Notes
 
@@ -111,4 +117,20 @@ source .venv/bin/activate
 python3 --version
 pip install edge-tts
 edge-tts --version
+```
+
+
+## R2 Scripts
+
+```bash
+bun scripts/upload-r2-audio.mjs --dry-run
+bun scripts/upload-r2-audio.mjs
+
+bun scripts/upload-r2-audio.mjs \
+  --dir public/static/audio-compressed \
+  --bucket zenmedia \
+  --prefix audio
+
+bunx wrangler login
+bunx wrangler r2 bucket list
 ```

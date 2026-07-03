@@ -50,6 +50,8 @@ venv/
 # audio
 public/static/audio/*.mp3
 !public/static/audio/.gitkeep
+public/static/audio-compressed/*.mp3
+!public/static/audio-compressed/.gitkeep
 .cache/audio
 
 # playwright

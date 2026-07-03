@@ -213,6 +213,10 @@ const scenes = {
   },
 };
 
+const audioBaseUrl =
+  process.env.NEXT_PUBLIC_AUDIO_BASE_URL?.replace(/\/+$/g, "") ||
+  "https://zen-media.chenchangchao.com/audio";
+
 const subscribeToHydration = () => () => {};
 
 function useHydrated() {
@@ -224,7 +228,7 @@ function useHydrated() {
 }
 
 function audioPath(file: string) {
-  return `/static/audio/${encodeURIComponent(file)}`;
+  return `${audioBaseUrl}/${encodeURIComponent(file)}`;
 }
 
 function formatTime(seconds: number) {
