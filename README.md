@@ -28,20 +28,30 @@ bun run build
 
 ## Audio Library
 
-音频文件保存在 `public/static/audio/`。当前播放列表只保留实际使用的 8 首音乐，并统一使用英文文件名，便于部署和 URL 编码。
+音频文件保存在 `public/static/audio/`。当前播放列表使用 18 首音乐，每个标签 3 首，并统一使用英文文件名，便于部署和 URL 编码。
 
 `public/static/audio/*.mp3` 不提交到 Git。部署时需要把本机音频目录同步到服务器上的项目目录；代码只依赖这些固定文件名。
 
 | Tag | Title | File |
 | --- | --- | --- |
-| 晨间 | 528Hz 舒缓深沉早晨冥想 | `morning-528hz-meditation.mp3` |
-| 颂钵 | 干净无广告纯西藏钵音 | `tibetan-singing-bowl-pure.mp3` |
+| 晨间 | 528Hz 早晨冥想 | `morning-528hz-yoga.mp3` |
+| 晨间 | 早晨鸟鸣舒心音乐 | `morning-birdsong-renewal.mp3` |
+| 晨间 | 天籁轻音乐正能量 | `morning-positive-energy.mp3` |
+| 深睡 | 30 分钟深度睡眠 | `deep-sleep-30min-calm.mp3` |
+| 深睡 | 轻柔雨声入眠 | `deep-sleep-soft-rain.mp3` |
+| 深睡 | 雨夜小屋与壁炉 | `deep-sleep-rain-cabin.mp3` |
+| 颂钵 | 1 小时颂钵疗愈 | `singing-bowl-1h-healing.mp3` |
+| 颂钵 | 西藏钵音脉轮疗愈 | `tibetan-bowl-chakra-healing.mp3` |
+| 颂钵 | 印度长笛与西藏颂钵 | `flute-and-singing-bowl-yoga.mp3` |
+| 竹笛 | 日本尺八竹笛冥想 | `shakuhachi-zen-flute.mp3` |
+| 竹笛 | 喜马拉雅长笛 | `himalayan-flute-stillness.mp3` |
 | 竹笛 | 竹笛声声水波氤氲 | `bamboo-flute-water-meditation.mp3` |
 | 疗愈 | 身体放松冥想 | `guided-body-relaxation-golden-light.mp3` |
-| 深睡 | 安详的小提琴音乐 | `peaceful-violin-sleep-focus.mp3` |
-| 竹笛 | 沉下心来听喜马拉雅长笛 | `himalayan-flute-stillness.mp3` |
 | 疗愈 | 缓解压力音乐 | `stress-relief-meditation.mp3` |
+| 疗愈 | 焦虑与恐惧释放 | `anxiety-fear-release.mp3` |
 | 沉思 | 古代波斯内心和平 | `ancient-persian-inner-peace.mp3` |
+| 沉思 | 内心深处平静咒语 | `inner-peace-mantras.mp3` |
+| 沉思 | 中国古典心灵音乐 | `chinese-classical-mindfulness.mp3` |
 
 ## Upload Audio To Server
 
@@ -57,6 +67,31 @@ Ubuntu 24.04.4 LTS
 ```bash
 ssh -i ~/.ssh/oracle_key ubuntu@144.24.19.62 "mkdir -p ~/zen-practice/public/static/audio"
 scp -i ~/.ssh/oracle_key public/static/audio/*.mp3 ubuntu@144.24.19.62:~/zen-practice/public/static/audio/
+```
+
+如果只想上传当前播放列表用到的 18 首，可以用：
+
+```bash
+scp -i ~/.ssh/oracle_key \
+  public/static/audio/morning-528hz-yoga.mp3 \
+  public/static/audio/morning-birdsong-renewal.mp3 \
+  public/static/audio/morning-positive-energy.mp3 \
+  public/static/audio/deep-sleep-30min-calm.mp3 \
+  public/static/audio/deep-sleep-soft-rain.mp3 \
+  public/static/audio/deep-sleep-rain-cabin.mp3 \
+  public/static/audio/singing-bowl-1h-healing.mp3 \
+  public/static/audio/tibetan-bowl-chakra-healing.mp3 \
+  public/static/audio/flute-and-singing-bowl-yoga.mp3 \
+  public/static/audio/shakuhachi-zen-flute.mp3 \
+  public/static/audio/himalayan-flute-stillness.mp3 \
+  public/static/audio/bamboo-flute-water-meditation.mp3 \
+  public/static/audio/guided-body-relaxation-golden-light.mp3 \
+  public/static/audio/stress-relief-meditation.mp3 \
+  public/static/audio/anxiety-fear-release.mp3 \
+  public/static/audio/ancient-persian-inner-peace.mp3 \
+  public/static/audio/inner-peace-mantras.mp3 \
+  public/static/audio/chinese-classical-mindfulness.mp3 \
+  ubuntu@144.24.19.62:~/zen-practice/public/static/audio/
 ```
 
 如果服务器上的项目目录不同，把 `~/zen-practice` 替换成实际路径即可。
