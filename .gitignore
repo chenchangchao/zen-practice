@@ -39,3 +39,19 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# .venv
+.venv
+venv
+.venv/
+venv/
+
+
+# audio
+public/static/audio/*.mp3
+!public/static/audio/.gitkeep
+.cache/audio
+
+# playwright
+.playwright-cli
+output/
