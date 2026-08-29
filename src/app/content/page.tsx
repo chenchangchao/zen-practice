@@ -4,6 +4,7 @@ import { getAllContentEntries } from "@/lib/content"
 const categoryLabels: Record<string, string> = {
   sutras: "经典",
   sinology: "国学",
+  yoga: "瑜伽",
 }
 
 export default function ContentIndexPage() {
